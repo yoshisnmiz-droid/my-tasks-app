@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tasks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- Header (always visible) -->
+  <header class="app-header">
+    <div>
+      <h1>My Tasks</h1>
+      <p class="subtitle" id="date-label"></p>
+    </div>
+  </header>
+
+  <!-- Tab Navigation -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="tasks">
+      <span class="tab-icon">◈</span>タスク
+    </button>
+    <button class="tab-btn" data-tab="memo">
+      <span class="tab-icon">✎</span>メモ
+    </button>
+    <button class="tab-btn" data-tab="resources">
+      <span class="tab-icon">⬡</span>資料
+    </button>
+  </nav>
+
+
+  <!-- ===== Tab: Tasks ===== -->
+  <div id="tab-tasks" class="tab-content">
+
+    <div class="task-tab-topbar">
+      <div class="header-stats">
+        <div class="stat"><span class="stat-num" id="stat-total">0</span><span class="stat-label">合計</span></div>
+        <div class="stat"><span class="stat-num" id="stat-done">0</span><span class="stat-label">完了</span></div>
+        <div class="stat"><span class="stat-num" id="stat-left">0</span><span class="stat-label">残り</span></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress" style="width: 0%;"></div></div>
+    </div>
+
+    <!-- 今日やること + タスク: 2-col -->
+    <div class="two-col-sections">
+
+      <!-- ① 今日やること -->
+      <section class="board-section" id="section-today">
+        <div class="section-header">
+          <span class="section-icon">☀</span>
+          <h2>今日やること</h2>
+          <span class="section-count" id="count-today">0</span>
+          <button class="section-clear-btn" onclick="clearSectionDone('today')">完了を削除</button>
+        </div>
+        <div class="kanban-row" id="board-today">
+          <div class="kanban-col" data-section="today" data-status="todo" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">未完了</span><span class="col-count" id="cnt-today-todo">0</span></div>
+            <div class="col-body" id="list-today-todo"><div class="col-empty">なし</div></div>
+          </div>
+          <div class="kanban-col" data-section="today" data-status="waiting" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">待ち</span><span class="col-count" id="cnt-today-waiting">0</span></div>
+            <div class="col-body" id="list-today-waiting"><div class="col-empty">なし</div></div>
+          </div>
+          <div class="kanban-col" data-section="today" data-status="review" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">確認</span><span class="col-count" id="cnt-today-review">0</span></div>
+            <div class="col-body" id="list-today-review"><div class="col-empty">なし</div></div>
+          </div>
+          <div class="kanban-col" data-section="today" data-status="done" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">完了</span><span class="col-count" id="cnt-today-done">0</span></div>
+            <div class="col-body" id="list-today-done"><div class="col-empty">なし</div></div>
+          </div>
+        </div>
+        <div class="section-input-row">
+          <div class="task-input-wrap">
+            <input class="section-input" type="text" placeholder="＋ 追加..." data-section="today" data-status="todo">
+            <input class="due-input" type="date" title="期限">
+          </div>
+        </div>
+      </section>
+
+      <!-- ② タスク -->
+      <section class="board-section" id="section-tasks">
+        <div class="section-header">
+          <span class="section-icon">◈</span>
+          <h2>タスク</h2>
+          <span class="section-count" id="count-tasks">0</span>
+          <button class="section-clear-btn" onclick="clearSectionDone('tasks')">完了を削除</button>
+        </div>
+        <div class="kanban-row" id="board-tasks">
+          <div class="kanban-col" data-section="tasks" data-status="todo" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">未完了</span><span class="col-count" id="cnt-tasks-todo">0</span></div>
+            <div class="col-body" id="list-tasks-todo"><div class="col-empty">なし</div></div>
+          </div>
+          <div class="kanban-col" data-section="tasks" data-status="waiting" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">待ち</span><span class="col-count" id="cnt-tasks-waiting">0</span></div>
+            <div class="col-body" id="list-tasks-waiting"><div class="col-empty">なし</div></div>
+          </div>
+          <div class="kanban-col" data-section="tasks" data-status="review" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">確認</span><span class="col-count" id="cnt-tasks-review">0</span></div>
+            <div class="col-body" id="list-tasks-review"><div class="col-empty">なし</div></div>
+          </div>
+          <div class="kanban-col" data-section="tasks" data-status="done" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+            <div class="col-head"><span class="col-label">完了</span><span class="col-count" id="cnt-tasks-done">0</span></div>
+            <div class="col-body" id="list-tasks-done"><div class="col-empty">なし</div></div>
+          </div>
+        </div>
+        <div class="section-input-row">
+          <div class="task-input-wrap">
+            <input class="section-input" type="text" placeholder="＋ 追加..." data-section="tasks" data-status="todo">
+            <input class="due-input" type="date" title="期限">
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.two-col-sections -->
+
+    <!-- ③ MTG（全幅） -->
+    <section class="board-section" id="section-meeting">
+      <div class="section-header">
+        <span class="section-icon">▣</span>
+        <h2>MTG</h2>
+        <span class="section-count" id="count-meeting">0</span>
+      </div>
+      <div id="mtg-groups-container"></div>
+      <div class="section-input-row">
+        <input id="mtg-new-group-input" class="section-input" type="text" placeholder="＋ 部署・チームを追加...">
+      </div>
+    </section>
+
+    <!-- ④ アイデア（全幅） -->
+    <section class="board-section" id="section-ideas">
+      <div class="section-header">
+        <span class="section-icon">✦</span>
+        <h2>アイデア</h2>
+        <span class="section-count" id="count-ideas">0</span>
+      </div>
+      <div class="flat-col" data-section="ideas" data-status="todo" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="col-body" id="list-ideas-todo"><div class="col-empty">なし</div></div>
+      </div>
+      <div class="section-input-row">
+        <input class="section-input" type="text" placeholder="＋ アイデアを追加..." data-section="ideas" data-status="todo">
+      </div>
+    </section>
+
+  </div><!-- /#tab-tasks -->
+
+
+  <!-- ===== Tab: Memo ===== -->
+  <div id="tab-memo" class="tab-content hidden">
+    <section class="board-section">
+      <div class="section-header">
+        <span class="section-icon">✎</span>
+        <h2>メモ</h2>
+        <span class="section-count" id="count-memos">0</span>
+      </div>
+      <div class="memo-input-area">
+        <textarea id="memo-input" placeholder="メモを入力...（Ctrl+Enter で追加）" rows="4"></textarea>
+        <button id="memo-add-btn" class="primary-btn">追加</button>
+      </div>
+      <div id="memo-list" class="memo-list"></div>
+    </section>
+  </div>
+
+
+  <!-- ===== Tab: Resources ===== -->
+  <div id="tab-resources" class="tab-content hidden">
+    <section class="board-section">
+      <div class="section-header">
+        <span class="section-icon">⬡</span>
+        <h2>資料</h2>
+        <span class="section-count" id="count-resources">0</span>
+      </div>
+      <div class="resource-input-area">
+        <input type="text" id="resource-title-input" class="section-input" placeholder="タイトル（任意）">
+        <input type="url"  id="resource-url-input"   class="section-input" placeholder="https://...">
+        <button id="resource-add-btn" class="primary-btn">追加</button>
+      </div>
+      <div id="resource-list" class="resource-list"></div>
+    </section>
+  </div>
+
+
+</div><!-- /#app -->
+
+<div id="due-picker" class="due-picker-popup hidden">
+  <input type="date" id="due-picker-input">
+  <button id="due-picker-clear-btn" class="due-picker-clear-btn">期限をクリア</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
