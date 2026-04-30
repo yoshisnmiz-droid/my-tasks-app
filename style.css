@@ -21,6 +21,10 @@ body {
 
 /* ===== Header ===== */
 .app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 20px;
 }
 
@@ -35,6 +39,32 @@ body {
   font-size: 0.85rem;
   color: #64748B;
   margin-top: 2px;
+}
+
+.backup-btns {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+  padding-top: 4px;
+}
+
+.backup-btn {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748B;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 7px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.backup-btn:hover {
+  border-color: #3B82F6;
+  color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
 }
 
 /* ===== Tab Navigation ===== */

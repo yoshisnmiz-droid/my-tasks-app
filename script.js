@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindMemoUI();
   bindResourceUI();
   bindDuePicker();
+  bindBackupUI();
 });
 
 function setDateLabel() {
@@ -610,6 +611,73 @@ function renderResources() {
   list.querySelectorAll('.del-btn[data-res-id]').forEach(btn => {
     btn.addEventListener('click', () => deleteResource(parseInt(btn.dataset.resId)));
   });
+}
+
+// ───────────────────────────────────────────────────
+// Backup
+// ───────────────────────────────────────────────────
+function bindBackupUI() {
+  document.getElementById('export-btn').addEventListener('click', exportBackup);
+  document.getElementById('import-btn').addEventListener('click', () => {
+    document.getElementById('import-file').click();
+  });
+  document.getElementById('import-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        importBackup(JSON.parse(ev.target.result));
+      } catch {
+        alert('JSONの読み込みに失敗しました。ファイルを確認してください。');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+}
+
+function exportBackup() {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    tasks, nextId, groupMarkers,
+    memos, nextMemoId,
+    resources, nextResourceId,
+    activeTab
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  a.href     = url;
+  a.download = `my-tasks-backup-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(data) {
+  if (!data.tasks || !Array.isArray(data.tasks)) {
+    alert('有効なバックアップファイルではありません。');
+    return;
+  }
+  if (!confirm('現在のデータはすべて上書きされます。読み込みますか？')) return;
+
+  tasks          = data.tasks          || [];
+  nextId         = data.nextId         || 1;
+  groupMarkers   = data.groupMarkers   || [];
+  memos          = data.memos          || [];
+  nextMemoId     = data.nextMemoId     || 1;
+  resources      = data.resources      || [];
+  nextResourceId = data.nextResourceId || 1;
+  activeTab      = data.activeTab      || 'tasks';
+
+  saveToStorage();
+  renderAll();
+
+  // 保存されていたタブへ切り替え
+  const btn = document.querySelector(`.tab-btn[data-tab="${activeTab}"]`);
+  if (btn) btn.click();
 }
 
 // ───────────────────────────────────────────────────
